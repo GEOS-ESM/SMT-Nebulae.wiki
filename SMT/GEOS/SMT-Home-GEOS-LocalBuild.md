@@ -1,0 +1,128 @@
+# Build & Run GEOS on desktop
+
+## Requirements
+
+- `tcsh` for GEOS workflow
+- A `gcc/g++/gfortran` compiler (gcc-12)
+
+```bash
+sudo apt install g++ gcc gfortran
+# If you have multiple installation, you might have to set the prefered
+# compiler using the combo:
+# sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-12
+# sudo update-alternatives --config gcc
+```
+
+- A `cuda` toolkit for GPU backends. (nvhpc/23.5+)
+- Use `lmod` to manipulate the stack with module like on HPCs: <https://lmod.readthedocs.io/en/latest/030_installing.html>
+
+```bash
+sudo apt install -y lua5.3 lua-bit32 lua-posix lua-posix-dev liblua5.3-0 liblua5.3-dev tcl tcl-dev tcl8.6 tcl8.6-dev libtcl8.6
+wget https://github.com/TACC/Lmod/archive/refs/tags/8.7.37.tar.gz
+tar -xvf 8.7.37.tar.gz
+cd Lmod-8.7.37/
+sudo ./configure --prefix=/opt/apps
+sudo make install
+sudo ln -s /opt/apps/lmod/lmod/init/profile        /etc/profile.d/z00_lmod.sh
+sudo ln -s /opt/apps/lmod/lmod/init/cshrc          /etc/profile.d/z00_lmod.csh
+sudo ln -s /opt/apps/lmod/lmod/init/profile.fish   /etc/fish/conf.d/z00_lmod.fish
+```
+
+## Build our software stack
+
+- Copy code from STM from the `feature/sw` branch on the `sw_stack/discover/sles15`
+- Change all `/discover` path to local
+- In `build_0_on-node.sh` remove the `--with-gdrcopy=` line for UCX (you don't have it installed or/and it doesn't matter outside of HPCs)
+- Then run the pipeline
+
+```bash
+./download.sh
+./build_0_on-node.sh
+./build_1_on-login.sh
+```
+
+## Build GEOS
+
+- Get and setup `mepo` which is pre-installed on `Discover`
+  - `mepo` stands for "Multiple rEPOsitory": a Python tool held by Matt T in the SI team that handles the GEOS multi-repository strategy
+
+```bash
+git clone git@github.com:GEOS-ESM/mepo.git
+#... In your bashrc ...
+alias mepo='DIR_TO_MEPO/mepo'
+```
+
+- Git clone the root of GEOS then using `mepo`, you clone the rest of the components which pull on the `components.yaml` at the root of `GEOSgcm`
+  - Their is too source for a components the default and the `develop` source
+  - `v11.5.2` is our baseline, but we have `dsl/develop` branch where needed
+  - We do not use `develop` for `GEOSgcm_App` or `cmake` since those have been setup for OpenACC but are not up-to-date for v11.5.2
+
+```bash
+git clone -b update/geos_11.5.2 git@github.com:GEOS-ESM/GEOSgcm.git geos
+mepo clone --partial blobless
+mepo develop env GEOSgcm GEOSgcm_GridComp FVdycoreCubed_GridComp
+```
+
+- CMake GEOS, using the stack, our custom build `baselibs` and turning on the interface to `pyFV3` for the dynamical core
+- Then `make install`. Grab a coffee (or 2)
+  - We override the compiler with their `mpi` counterpart to make sure `libmpi` is pulled properly. CMake should deal with that, but there's some failure floating around.
+
+```bash
+module use -a SW_STACK/modulefiles
+ml SMTStack/2024.03.00
+export BASEDIR=SW_STACK/src/2024.03.00/install/baselibs-7.17.1/install/x86_64-pc-linux-gnu
+
+mkdir -f build
+cd build
+export TMP=GEOS_DIR/geos/build/tmp
+export TMPDIR=$TMP
+export TEMP=$TMP
+mkdir $TMP
+echo $TMP
+
+export FC=mpif90
+export CC=mpicc
+export CXX=mpic++
+
+cmake .. -DBASEDIR=$BASEDIR/Linux \
+         -DCMAKE_Fortran_COMPILER=mpif90 \
+         -DBUILD_GEOS_GTFV3_INTERFACE=ON \
+         -DCMAKE_INSTALL_PREFIX=../install \
+         -DPython3_EXECUTABLE=`which python3`
+
+make -j48 install
+```
+
+- Get data (curtesy of Matt T.) in it's most compact form: TinyBC
+  - WARNING: TinyBC is Matt way to move around a small example and/or develop on desktop, it's fragile and we shall treat it as a dev tool, offer help when needed.
+  - *Do not rename it*
+
+```bash
+wget https://portal.nccs.nasa.gov/datashare/astg/smt/geos-fp/TinyBCs-GitV10.2024Apr04.tar.gz
+tar -xvf TinyBCs-GitV10.2024Apr04.tar.gz
+rm TinyBCs-GitV10.2024Apr04.tar.gz
+cd TinyBCs-GitV10
+
+```
+
+- Make experiment, using TinyBC. First we will make our live easier by aliasing the relevant script. In your `.bashrc` (remember to re-bash)
+
+```bash
+alias tinybc_create_exp=PATH_TO/TinyBCs-GitV10/scripts/create_expt.py
+alias tinybc_makeoneday=PATH_TO/TinyBCs-GitV10/scripts/makeoneday.bash
+```
+
+- Then we can make experiment for c24
+
+```bash
+cd PATH_TO/geos/install/bin
+tinybc_create_exp --horz c24 --vert 72 --nonhydro --nooserver --link --expdir /PATH_TO/geos/experiment TBC_C24_L72
+cd /PATH_TO/geos/experiment/TBC_C24_L72
+tinybc_makeonday
+```
+
+- Ready to run a 24h simulation with
+
+```bash
+./gcm_run.j
+```
