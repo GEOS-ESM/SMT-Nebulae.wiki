@@ -8,10 +8,8 @@ The Stack
 - Discover sanctionned stack 🚧
 
 GEOS
-
-- How to build 🚧
-- How to run 🚧
-- Output pipeline 🚧
+- How to build/run locally 🚧
+- How to build/run on Discover 🚧
 
 Validation
 
