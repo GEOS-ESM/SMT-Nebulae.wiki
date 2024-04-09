@@ -118,11 +118,12 @@ alias tinybc_makeoneday=PATH_TO/TinyBCs-GitV10/scripts/makeoneday.bash
 cd PATH_TO/geos/install/bin
 tinybc_create_exp --horz c24 --vert 72 --nonhydro --nooserver --link --expdir /PATH_TO/geos/experiment TBC_C24_L72
 cd /PATH_TO/geos/experiment/TBC_C24_L72
-tinybc_makeonday
+tinybc_makeonday noext # Temporary: we deactivate ExtData to go around a crash
 ```
 
 - Ready to run a 24h simulation with
 
 ```bash
+source PATH_TO/geos/@env/g5_modules.sh # source the env
 ./gcm_run.j
 ```
