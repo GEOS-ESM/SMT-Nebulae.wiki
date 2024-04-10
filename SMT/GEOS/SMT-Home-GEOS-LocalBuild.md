@@ -3,7 +3,7 @@
 ## Requirements
 
 - `tcsh` for GEOS workflow
-- A `gcc/g++/gfortran` compiler (gcc-12)
+- A `gcc/g++/gfortran` compiler (gcc-12 is our current workhorse)
 
 ```bash
 sudo apt install g++ gcc gfortran
@@ -13,7 +13,7 @@ sudo apt install g++ gcc gfortran
 # sudo update-alternatives --config gcc
 ```
 
-- A `cuda` toolkit for GPU backends. (nvhpc/23.5+)
+- A `cuda` toolkit for GPU backends. (nvhpc/23.5+ or appropriate for your hardware)
 - Use `lmod` to manipulate the stack with module like on HPCs: <https://lmod.readthedocs.io/en/latest/030_installing.html>
 
 ```bash
@@ -39,6 +39,31 @@ sudo ln -s /opt/apps/lmod/lmod/init/profile.fish   /etc/fish/conf.d/z00_lmod.fis
 ./download.sh
 ./build_0_on-node.sh
 ./build_1_on-login.sh
+```
+
+The stack will take some time to install, especially the `baselibs` part of it. To check that baselibs has been built and installed, you can run
+
+```bash
+./verify_baselibs.sh
+```
+
+which should output
+
+```
+-------+---------+---------+--------------
+Config | Install |  Check  |   Package
+-------+---------+---------+--------------
+  ok   |   ok    |   --    | jpeg
+  ok   |   ok    |   --    | zlib
+  ok   |   ok    |   --    | szlib
+  ok   |   ok    |   --    | hdf5
+  ok   |   ok    |   --    | netcdf
+  ok   |   ok    |   --    | netcdf-fortran
+  ok   |   ok    |   --    | udunits2
+  ok   |   ok    |   --    | fortran_udunits2
+  ok   |   ok    |   --    | esmf
+  ok   |   ok    |   --    | GFE
+-------+---------+---------+--------------
 ```
 
 ## Build GEOS
