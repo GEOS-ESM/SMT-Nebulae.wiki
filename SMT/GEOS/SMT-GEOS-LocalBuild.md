@@ -84,6 +84,7 @@ alias mepo='DIR_TO_MEPO/mepo'
 
 ```bash
 git clone -b update/geos_11.5.2 git@github.com:GEOS-ESM/GEOSgcm.git geos
+cd geos
 mepo clone --partial blobless
 mepo develop env GEOSgcm GEOSgcm_GridComp FVdycoreCubed_GridComp
 ```
@@ -118,6 +119,10 @@ cmake .. -DBASEDIR=$BASEDIR/Linux \
 make -j48 install
 ```
 
+⚠️ MKL Dependency⚠️
+
+Some code in GEOS requires MKL. It's unclear which (apart from a random number generator in Radiation) and it seems to be an optional dependency. The `cmake` process will look for it. If you want to install it follow steps for the standalone [OneAPI MKL installer](https://www.intel.com/content/www/us/en/developer/tools/oneapi/onemkl-download.html)
+
 - Get data (curtesy of Matt T.) in it's most compact form: TinyBC
   - WARNING: TinyBC is Matt way to move around a small example and/or develop on desktop, it's fragile and we shall treat it as a dev tool, offer help when needed.
   - *Do not rename it*
@@ -145,6 +150,8 @@ tinybc_create_exp --horz c24 --vert 72 --nonhydro --nooserver --link --expdir /P
 cd /PATH_TO/geos/experiment/TBC_C24_L72
 tinybc_makeonday noext # Temporary: we deactivate ExtData to go around a crash
 ```
+
+⚠️ Bash might not work, if you see errors try to run under `tcsh`⚠️
 
 - Ready to run a 24h simulation with
 
