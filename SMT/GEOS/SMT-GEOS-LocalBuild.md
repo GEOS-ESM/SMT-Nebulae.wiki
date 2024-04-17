@@ -153,9 +153,47 @@ tinybc_makeonday noext # Temporary: we deactivate ExtData to go around a crash
 
 ⚠️ Bash might not work, if you see errors try to run under `tcsh`⚠️
 
-- Ready to run a 24h simulation with
+- The simulation is ready to run a 24h simulation (with the original Fortran) with
 
 ```bash
 source PATH_TO/geos/@env/g5_modules.sh # source the env
 ./gcm_run.j
+```
+
+- To run the `pyFV3` version, modification to the `AGCM.rc` and `gcm_run.j` needs to be done *after* the `tinybc_makeoneday`. This runs the `numpy` backend.
+
+*AGCM.rc*
+
+```diff
+###########################################################
+# dynamics options
+# ----------------------------------------
+DYCORE: FV3
+ FV3_CONFIG: HWT
++ RUN_GTFV3: 1
+AdvCore_Advection: 0
+```
+
+*gcm_run.j*
+
+```diff
+setenv RUN_CMD "$GEOSBIN/esma_mpirun -np "
+
+setenv GCMVER `cat $GEOSETC/.AGCM_VERSION`
+echo   VERSION: $GCMVER
+
++setenv FV3_DACEMODE           Python
++setenv GTFV3_BACKEND          numpy
++setenv PACE_CONSTANTS         GEOS
++setenv PACE_FLOAT_PRECISION   32
++setenv PYTHONOPTIMIZE         1
++setenv PACE_LOGLEVEL          Debug
+
++setenv FVCOMP_DIR PATH_TO_GEOS/src/Components/@GEOSgcm_GridComp/GEOSagcm_GridComp/GEOSsuperdyn_GridComp/@FVdycoreCubed_GridComp/
++setenv PYTHONPATH $FVCOMP_DIR/geos-gtfv3:$FVCOMP_DIR/python/@pyFV3
+
+
+#######################################################################
+#             Experiment Specific Environment Variables
+######################################################################
 ```
