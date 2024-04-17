@@ -146,7 +146,7 @@ alias tinybc_makeoneday=PATH_TO/TinyBCs-GitV10/scripts/makeoneday.bash
 
 ```bash
 cd PATH_TO/geos/install/bin
-tinybc_create_exp --horz c24 --vert 72 --nonhydro --nooserver --link --expdir /PATH_TO/geos/experiment TBC_C24_L72
+tinybc_create_exp --horz c24 --vert 72 --nonhydro --nooserver --gocart C --moist GFDL --link --expdir /PATH_TO/geos/experiment TBC_C24_L72
 cd /PATH_TO/geos/experiment/TBC_C24_L72
 tinybc_makeonday noext # Temporary: we deactivate ExtData to go around a crash
 ```
