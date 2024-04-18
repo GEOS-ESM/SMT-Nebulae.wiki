@@ -86,7 +86,7 @@ alias mepo='DIR_TO_MEPO/mepo'
 git clone -b update/geos_11.5.2 git@github.com:GEOS-ESM/GEOSgcm.git geos
 cd geos
 mepo clone --partial blobless
-mepo develop env GEOSgcm GEOSgcm_GridComp FVdycoreCubed_GridComp
+mepo develop env GEOSgcm GEOSgcm_GridComp FVdycoreCubed_GridComp pyFV3
 ```
 
 - CMake GEOS, using the stack, our custom build `baselibs` and turning on the interface to `pyFV3` for the dynamical core
@@ -112,7 +112,7 @@ export CXX=mpic++
 
 cmake .. -DBASEDIR=$BASEDIR/Linux \
          -DCMAKE_Fortran_COMPILER=mpif90 \
-         -DBUILD_GEOS_GTFV3_INTERFACE=ON \
+         -DBUILD_GEOS_PYFV3_INTERFACE=ON \
          -DCMAKE_INSTALL_PREFIX=../install \
          -DPython3_EXECUTABLE=`which python3`
 
@@ -170,7 +170,7 @@ source PATH_TO/geos/@env/g5_modules.sh # source the env
 # ----------------------------------------
 DYCORE: FV3
  FV3_CONFIG: HWT
-+ RUN_GTFV3: 1
++ RUN_PYFV3: 1
 AdvCore_Advection: 0
 ```
 
@@ -183,14 +183,14 @@ setenv GCMVER `cat $GEOSETC/.AGCM_VERSION`
 echo   VERSION: $GCMVER
 
 +setenv FV3_DACEMODE           Python
-+setenv GTFV3_BACKEND          numpy
++setenv GEOS_PYFV3_BACKEND     numpy
 +setenv PACE_CONSTANTS         GEOS
 +setenv PACE_FLOAT_PRECISION   32
 +setenv PYTHONOPTIMIZE         1
 +setenv PACE_LOGLEVEL          Debug
 
 +setenv FVCOMP_DIR PATH_TO_GEOS/src/Components/@GEOSgcm_GridComp/GEOSagcm_GridComp/GEOSsuperdyn_GridComp/@FVdycoreCubed_GridComp/
-+setenv PYTHONPATH $FVCOMP_DIR/geos-gtfv3:$FVCOMP_DIR/python/@pyFV3
++setenv PYTHONPATH $FVCOMP_DIR/python/interface:$FVCOMP_DIR/python/@pyFV3
 
 
 #######################################################################
