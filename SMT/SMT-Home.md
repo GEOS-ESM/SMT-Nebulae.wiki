@@ -14,8 +14,7 @@ GEOS
 
 Validation
 
-- How to Serialbox 🚧
-- `CI` on `DaCe` repository 🚧
+- [GEOS validation basics](https://github.com/GEOS-ESM/SMT-Nebulae/wiki/SMT-GEOS-ValidationBasics)
 
 Benchmark
 
