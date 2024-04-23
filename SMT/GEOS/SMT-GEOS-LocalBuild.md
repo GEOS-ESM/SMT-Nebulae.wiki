@@ -95,8 +95,8 @@ mepo develop env GEOSgcm GEOSgcm_GridComp FVdycoreCubed_GridComp pyFV3
 
 ```bash
 module use -a SW_STACK/modulefiles
-ml SMTStack/2024.03.00
-export BASEDIR=SW_STACK/src/2024.03.00/install/baselibs-7.17.1/install/x86_64-pc-linux-gnu
+ml SMTStack/2024.04.00
+export BASEDIR=SW_STACK/src/2024.04.00/install/baselibs-7.17.1/install/x86_64-pc-linux-gnu
 
 mkdir -f build
 cd build
