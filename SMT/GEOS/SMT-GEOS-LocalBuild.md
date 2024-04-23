@@ -78,7 +78,7 @@ alias mepo='DIR_TO_MEPO/mepo'
 ```
 
 - Git clone the root of GEOS then using `mepo`, you clone the rest of the components which pull on the `components.yaml` at the root of `GEOSgcm`
-  - Their is too source for a components the default and the `develop` source
+  - There is two sources for a component the default and the `develop` source
   - `v11.5.2` is our baseline, but we have `dsl/develop` branch where needed
   - We do not use `develop` for `GEOSgcm_App` or `cmake` since those have been setup for OpenACC but are not up-to-date for v11.5.2
 
@@ -112,7 +112,7 @@ export CXX=mpic++
 
 cmake .. -DBASEDIR=$BASEDIR/Linux \
          -DCMAKE_Fortran_COMPILER=mpif90 \
-         -DBUILD_GEOS_PYFV3_INTERFACE=ON \
+         -DBUILD_PYFV3_INTERFACE=ON \
          -DCMAKE_INSTALL_PREFIX=../install \
          -DPython3_EXECUTABLE=`which python3`
 

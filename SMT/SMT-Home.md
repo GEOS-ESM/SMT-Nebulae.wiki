@@ -10,7 +10,7 @@ The Stack
 GEOS
 
 - [How to build/run locally](https://github.com/GEOS-ESM/SMT-Nebulae/wiki/SMT-GEOS-LocalBuild)
-- How to build/run on Discover 🚧
+- [How to build/run on Discover](https://github.com/GEOS-ESM/SMT-Nebulae/wiki/SMT-GEOS-DiscoverBuild)
 
 Validation
 
