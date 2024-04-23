@@ -57,6 +57,78 @@ make -j48 install
 ```
 
 - Matt T. prepared us some GEOS-FP like data. Copy them from `/discover/nobackup/projects/geosongpu/geos_data/geos-fp/stock-v11.5.2-1day-GNU-NH-GDATA-RRTMGP-GFDL-GF2020-OPS-cX-L137` with X resolution from {24, 180, 720}
+- We need to link the `GEOSgcm.x` executable in the experience directory, e.g.
+
+```bash
+ln -s /PATH_TO_GEOS/install/bin/GEOSgcm.x GEOSgcm.x
+```
+
+- We then need to edit the `gcm_run.j` to make it local to our experience directory and have the job parameters match our account and the GPU partition.
+
+*gcm_run.j*
+
+```diff
+#SBATCH --time=0:30:00
+- #SBATCH --nodes=1 --ntasks-per-node=126
++ #SBATCH --nodes=1 --ntasks-per-node=48
+- #SBATCH --job-name=stock-v11.5.2-1day-GNU-NH-GDATA-RRTMGP-GFDL-GF2020-OPS-c24-L137_RUN
++ #SBATCH --job-name=NDSL-geos-fp
+- #SBATCH --constraint=mil
++ #SBATCH --constraint=rome
+- #SBATCH --account=g0620
++ #SBATCH --account=j1013
+- #SBATCH --partition=preops
++ #SBATCH --partition=gpu_a100
+- #SBATCH --qos=benchmark
++ #SBATCH --qos=4n_a100
+- #SBATCH --mail-type=ALL
+```
+
+```diff
+setenv SITE             NCCS
+- setenv GEOSDIR          /gpfsm/dnb05/projects/p50/Models/GEOSgcm-v11.5.2-GNU-SLES15/GEOSgcm/install-Release
++ setenv GEOSDIR          PATH_TO_GEOS/install/
+- setenv GEOSBIN          /gpfsm/dnb05/projects/p50/Models/GEOSgcm-v11.5.2-GNU-SLES15/GEOSgcm/install-Release/bin
++ setenv GEOSBIN          PATH_TO_GEOS/install/bin
+- setenv GEOSETC          /gpfsm/dnb05/projects/p50/Models/GEOSgcm-v11.5.2-GNU-SLES15/GEOSgcm/install-Release/etc
++ setenv GEOSETC          PATH_TO_GEOS/install/etc
+- setenv GEOSUTIL         /gpfsm/dnb05/projects/p50/Models/GEOSgcm-v11.5.2-GNU-SLES15/GEOSgcm/install-Release
++ setenv GEOSUTIL         PATH_TO_GEOS/install/
+```
+
+```diff
+setenv SITE             NCCS
+- setenv GEOSDIR          /gpfsm/dnb05/projects/p50/Models/GEOSgcm-v11.5.2-GNU-SLES15/GEOSgcm/install-Release
++ setenv GEOSDIR          PATH_TO_GEOS/install/
+- setenv GEOSBIN          /gpfsm/dnb05/projects/p50/Models/GEOSgcm-v11.5.2-GNU-SLES15/GEOSgcm/install-Release/bin
++ setenv GEOSBIN          PATH_TO_GEOS/install/bin
+- setenv GEOSETC          /gpfsm/dnb05/projects/p50/Models/GEOSgcm-v11.5.2-GNU-SLES15/GEOSgcm/install-Release/etc
++ setenv GEOSETC          PATH_TO_GEOS/install/etc
+- setenv GEOSUTIL         /gpfsm/dnb05/projects/p50/Models/GEOSgcm-v11.5.2-GNU-SLES15/GEOSgcm/install-Release
++ setenv GEOSUTIL         PATH_TO_GEOS/install/
+```
+
+```diff
+setenv  EXPID   stock-v11.5.2-1day-GNU-NH-GDATA-RRTMGP-GFDL-GF2020-OPS-c24-L137
+- setenv  EXPDIR  /discover/nobackup/mathomp4/Experiments/RunsForFlorian/stock-v11.5 2-1day-GNU-NH-GDATA-RRTMGP-GFDL-GF2020-OPS-c24-L137
++ setenv  EXPDIR  PATH_TO_EXP_DIR/stock-v11.5 2-1day-GNU-NH-GDATA-RRTMGP-GFDL-GF2020-OPS-c24-L137
+- setenv  HOMDIR  /discover/nobackup/mathomp4/Experiments/RunsForFlorian/stock-v11.5.2-1day-GNU-NH-GDATA-RRTMGP-GFDL-GF2020-OPS-c24-L137
++ setenv  HOMDIR  PATH_TO_EXP_DIR/stock-v11.5.2-1day-GNU-NH-GDATA-RRTMGP-GFDL-GF2020-OPS-c24-L137
+```
+
+- The pipeline of GEOSgcm calculates the numbers of process required based on the `NX/NY` given in `AGCM.rc`. Previously we modified the sbatch parameters to be `--ntasks-per-node=48` to fit within a Rome node. Therefore, we need to adapt the `AGCM.rc`
+
+*AGCM.rc*
+
+```diff
+# Atmospheric Model Configuration Parameters
+# ------------------------------------------
+- NX: 4
++ NX: 2
+NY: 24
+```
+
+- Running the simulation on the compute node is now as simple as a `sbatch gcm_run.j`. The environment will be loaded via `PATH_TO_GEOS/@env/g5_modules`. Logged will be dumped in `slurm-XXXXX.out`
 
 - To run the `pyFV3` version, modification to the `AGCM.rc` and `gcm_run.j`. This will run the `numpy` backend.
 
