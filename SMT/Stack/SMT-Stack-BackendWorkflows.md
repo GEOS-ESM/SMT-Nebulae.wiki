@@ -6,8 +6,8 @@ There's two main worfklows for the backend depending on which model code is targ
 
 The `orchestration` workflows _wraps_ the `GT` workflow and extend transpiling to the python code in-between the stencils.
 
-![GridTools workflow from model code](./Stack/img/Workflow__GT_vs_Orch-GT.png)
+![GridTools workflow from model code](./SMT/Stack/img/Workflow__GT_vs_Orch-GT.png)
 _GridTools (GT) workflow_
 
-![Orchestration workflow from model code](./Stack/img/Workflow__GT_vs_Orch-Orchestration.png)
+![Orchestration workflow from model code](./SMT/Stack/img/Workflow__GT_vs_Orch-Orchestration.png)
 _Orchestreation workflow_
