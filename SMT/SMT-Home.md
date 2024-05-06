@@ -4,6 +4,7 @@ The Stack
 
 - Overview 🚧
 - Middleware 🚧
+- [Backend workflows](https://github.com/GEOS-ESM/SMT-Nebulae/wiki/SMT-Stack-BackendWorkflows)
 - DSL model code 🚧
 - Discover sanctionned stack 🚧
 
@@ -11,9 +12,6 @@ GEOS
 
 - [How to build/run locally](https://github.com/GEOS-ESM/SMT-Nebulae/wiki/SMT-GEOS-LocalBuild)
 - [How to build/run on Discover](https://github.com/GEOS-ESM/SMT-Nebulae/wiki/SMT-GEOS-DiscoverBuild)
-
-Validation
-
 - [GEOS validation basics](https://github.com/GEOS-ESM/SMT-Nebulae/wiki/SMT-GEOS-ValidationBasics)
 
 Benchmark
