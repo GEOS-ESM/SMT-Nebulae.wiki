@@ -83,7 +83,7 @@ alias mepo='DIR_TO_MEPO/mepo'
   - We do not use `develop` for `GEOSgcm_App` or `cmake` since those have been setup for OpenACC but are not up-to-date for v11.5.2
 
 ```bash
-git clone -b update/geos_11.5.2 git@github.com:GEOS-ESM/GEOSgcm.git geos
+git clone -b dsl/develop git@github.com:GEOS-ESM/GEOSgcm.git geos
 cd geos
 mepo clone --partial blobless
 mepo develop env GEOSgcm GEOSgcm_GridComp FVdycoreCubed_GridComp pyFV3
