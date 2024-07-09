@@ -156,7 +156,7 @@ tinybc_makeonday noext # Temporary: we deactivate ExtData to go around a crash
 - The simulation is ready to run a 24h simulation (with the original Fortran) with
 
 ```bash
-module SMTStack/2024.04.04
+module load SMTStack/2024.04.04
 ./gcm_run.j
 ```
 
