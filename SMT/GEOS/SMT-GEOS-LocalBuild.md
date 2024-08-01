@@ -145,13 +145,16 @@ alias tinybc_makeoneday=PATH_TO/TinyBCs-GitV10/scripts/makeoneday.bash
 - Then we can make experiment for c24
 
 ```bash
-cd PATH_TO/geos/install/bin
-tinybc_create_exp --horz c24 --vert 72 --nonhydro --nooserver --gocart C --moist GFDL --link --expdir /PATH_TO/geos/experiment TBC_C24_L72
-cd /PATH_TO/geos/experiment/TBC_C24_L72
+cd PATH_TO_GEOS/install/bin
+tinybc_create_exp --horz c24 --vert 72 --nonhydro --nooserver --gocart C --moist GFDL --link --expdir /PATH_TO_EXPERIMENT/ TBC_C24_L72
+cd /PATH_TO_EXPERIMENT/TBC_C24_L72
 tinybc_makeonday noext # Temporary: we deactivate ExtData to go around a crash
 ```
 
-⚠️ Bash might not work, if you see errors try to run under `tcsh`⚠️
+⚠️ ⚠️ ⚠️
+Bash might not work, if you see errors try to run under `tcsh`.
+Prefer a PATH_TO_EXPERIMENT outside of GEOS to not mix experiment data & code.
+⚠️ ⚠️ ⚠️
 
 - The simulation is ready to run a 24h simulation (with the original Fortran) with
 
