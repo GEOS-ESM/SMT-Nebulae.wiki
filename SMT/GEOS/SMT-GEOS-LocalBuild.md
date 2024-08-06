@@ -113,6 +113,7 @@ export CXX=mpic++
 cmake .. -DBASEDIR=$BASEDIR/Linux \
          -DCMAKE_Fortran_COMPILER=mpif90 \
          -DBUILD_PYFV3_INTERFACE=ON \
+         -DCMAKE_BUILD_TYPE=Debug \
          -DCMAKE_INSTALL_PREFIX=../install \
          -DPython3_EXECUTABLE=`which python3`
 
