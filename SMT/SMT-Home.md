@@ -26,5 +26,5 @@ Optimization
 
 Dev setup
 
-- [VSCode configuration]https://github.com/GEOS-ESM/SMT-Nebulae/wiki/SMT-setup-VSCodeConfig)
+- [VSCode configuration](https://github.com/GEOS-ESM/SMT-Nebulae/wiki/SMT-setup-VSCodeConfig)
 
