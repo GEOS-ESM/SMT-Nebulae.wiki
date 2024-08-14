@@ -6,7 +6,7 @@ The Stack
 - Middleware 🚧
 - [Backend workflows](https://github.com/GEOS-ESM/SMT-Nebulae/wiki/SMT-Stack-BackendWorkflows)
 - DSL model code 🚧
-- Discover sanctionned stack 🚧
+- Discover sanctioned stack 🚧
 
 GEOS
 
@@ -23,3 +23,8 @@ Optimization
 
 - DaCe `stree`: semantic IR to kernel merge corners/edges 🚧
 - DaCe transient 🚧
+
+Dev setup
+
+- [VSCode configuration]https://github.com/GEOS-ESM/SMT-Nebulae/wiki/SMT-setup-VSCodeConfig)
+
