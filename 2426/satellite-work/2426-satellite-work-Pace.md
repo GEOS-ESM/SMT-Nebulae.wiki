@@ -13,11 +13,11 @@ Below we summarize the findings, more figures and in-depth explanation can befou
 The latest version of the model ran for an idealistic baroclinic wave for 9 days at 1.8km average horizontal resolution. Validation was done numerically code section by code section, then on scientificly relevant diagnostics.
 Below is the temperature at 850mb for the reference Fortran and Pace:
 
-![Details at temperature 850mb between reference Fortran and Pace](./2426/img/PACE-Details.png)
+![Details at temperature 850mb between reference Fortran and Pace](./2426/satellite-work/img/PACE-Details.png)
 
 The 9 days simulation was stable and produced rain as expected. Below is a plot of rain, cloud and pressure after 9 days.
 
-![Rain, clouds and pressure after 9 days of barcolinic wave](./2426/img/PACE-9days.png)
+![Rain, clouds and pressure after 9 days of barcolinic wave](./2426/satellite-work/img/PACE-9days.png)
 
 # Benchmark
 
@@ -25,11 +25,11 @@ The 9 days simulation presented above was computed on the 4056 nodes of the Piz 
 
 More complete figures for benchmarking on smaller runs are shown below.
 
-![Comparison of CPU-Fortran run vs GPU-Python runs relative to node scaling](./2426/img/PACE-nodescaling.png)
+![Comparison of CPU-Fortran run vs GPU-Python runs relative to node scaling](./2426/satellite-work/img/PACE-nodescaling.png)
 
 _Comparison of CPU-Fortran run vs GPU-Python runs relative to node scaling_
 
-![alt text](./2426/img/PACE-FV3Bench.png)
+![alt text](./2426/satellite-work/img/PACE-FV3Bench.png)
 
 _Performance analysis of representative FV3 (dynamical core) modules_
 
