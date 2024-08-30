@@ -1,6 +1,6 @@
 # Pace[^1]
 
-Funded by Vulcan and AI2, the Pace model was a pire python model based on a combination of GT4Py DSL and leveraging DaCe for full program optimization. The model ported the FV3 Dynamical Core and the microphysics of NOAA's GFDL. Below are summarized the findings developped in two papers:
+Funded by Vulcan and AI2, the Pace model was a pure python model based on a combination of GT4Py DSL and leveraging DaCe for full program optimization. The model ported the FV3 Dynamical Core and the microphysics of NOAA's GFDL. Below are summarized the findings developped in two papers:
 
 - Dahm, Johann et al. “Pace v0.2: a Python-based performance-portable atmospheric model.” Geoscientific Model Development (2023): n. pag. [PDF](https://pdfs.semanticscholar.org/595b/3baa094c347b8c624d485811d72d029f5738.pdf)
 - Ben-Nun, Tal et al. “Productive Performance Engineering for Weather and Climate Modeling with Python.” SC22: International Conference for High Performance Computing, Networking, Storage and Analysis (2022): 1-14. [PDF](https://arxiv.org/pdf/2205.04148)
