@@ -2,19 +2,24 @@
 
 ## Requirements
 
-- `tcsh` for GEOS workflow
-- A `gcc/g++/gfortran` compiler (gcc-12 is our current workhorse)
+* `tcsh` for GEOS workflow
+* A `gcc/g++/gfortran` compiler (gcc-12 is our current workhorse)
 
 ```bash
+# *** If building on Linux ***
 sudo apt install g++ gcc gfortran
-# If you have multiple installation, you might have to set the prefered
+# If you have multiple installation, you might have to set the preferred
 # compiler using the combo:
 # sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-12
 # sudo update-alternatives --config gcc
-```
 
-- A `cuda` toolkit for GPU backends. (nvhpc/23.5+ or appropriate for your hardware)
-- Use `lmod` to manipulate the stack with module like on HPCs: <https://lmod.readthedocs.io/en/latest/030_installing.html>
+# *** If building on MacOS, use Homebrew (https://brew.sh/) to install gcc-12 ***
+brew install gcc@12
+# Aliases or symbolic links to gcc, gfortran, and g++ may also be needed in MacOS for GEOS to install properly
+```
+ 
+* A `cuda` toolkit if GPU backends will be used. (nvhpc/23.5+ or appropriate for your hardware)
+* Use `lmod` to manipulate the stack with module like on HPCs: <https://lmod.readthedocs.io/en/latest/030_installing.html>
 
 ```bash
 sudo apt install -y lua5.3 lua-bit32 lua-posix lua-posix-dev liblua5.3-0 liblua5.3-dev tcl tcl-dev tcl8.6 tcl8.6-dev libtcl8.6
@@ -26,11 +31,18 @@ sudo make install
 sudo ln -s /opt/apps/lmod/lmod/init/profile        /etc/profile.d/z00_lmod.sh
 sudo ln -s /opt/apps/lmod/lmod/init/cshrc          /etc/profile.d/z00_lmod.csh
 sudo ln -s /opt/apps/lmod/lmod/init/profile.fish   /etc/fish/conf.d/z00_lmod.fish
+
+# On MacOS, lmod can be installed via Homebrew
+brew install lmod
 ```
+* For MacOS, install the following additional packages via Homebrew
+    * `brew install automake autoconf libtool texinfo m4`
+    * Examine `brew info libtool` and `brew info m4` to access these binaries properly on MacOS
+
 
 ## Build our software stack
 
-- Copy code from STM from the `feature/sw` branch on the `sw_stack/discover/sles15`
+- Copy code from SMT-Nebulae from the `main` branch on the `sw_stack/discover/sles15`
 - Change all `/discover` path to local
 - In `build_0_on-node.sh` remove the `--with-gdrcopy=` line for UCX (you don't have it installed or/and it doesn't matter outside of HPCs)
 - Then run the pipeline
@@ -39,6 +51,27 @@ sudo ln -s /opt/apps/lmod/lmod/init/profile.fish   /etc/fish/conf.d/z00_lmod.fis
 ./download.sh
 ./build_0_on-node.sh
 ./build_1_on-login.sh
+```
+
+MacOS adjustments before running the above pipeline...
+- Adjust `basics.sh` as follows
+```diff
+-export DSLSW_OMPI_MAJOR_VER=4.1
+-export DSLSW_OMPI_VER=${DSLSW_OMPI_MAJOR_VER}.6
++export DSLSW_OMPI_MAJOR_VER=5.0
++export DSLSW_OMPI_VER=${DSLSW_OMPI_MAJOR_VER}.2
+
+-export DSLSW_BASELIBS_VER=7.17.1
++export DSLSW_BASELIBS_VER=7.23.0
+
++#CUDA_DIR=/usr/local/other/nvidia/hpc_sdk/Linux_x86_64/23.9/cuda/
+
+-export FC=gfortran
+-export CC=gcc
+-export CXX=g++
++export FC=gfortran-12
++export CC=gcc-12
++export CXX=g++-12
 ```
 
 The stack will take some time to install, especially the `baselibs` part of it. To check that baselibs has been built and installed, you can run
@@ -149,7 +182,7 @@ alias tinybc_makeoneday=PATH_TO/TinyBCs-GitV10/scripts/makeoneday.bash
 cd PATH_TO_GEOS/install/bin
 tinybc_create_exp --horz c24 --vert 72 --nonhydro --nooserver --gocart C --moist GFDL --link --expdir /PATH_TO_EXPERIMENT/ TBC_C24_L72
 cd /PATH_TO_EXPERIMENT/TBC_C24_L72
-tinybc_makeonday noext # Temporary: we deactivate ExtData to go around a crash
+tinybc_makeoneday noext # Temporary: we deactivate ExtData to go around a crash
 ```
 
 ⚠️ ⚠️ ⚠️
