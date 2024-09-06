@@ -15,7 +15,7 @@ sudo apt install g++ gcc gfortran
 
 # *** If building on MacOS, use Homebrew (https://brew.sh/) to install gcc-12 ***
 brew install gcc@12
-# Aliases or symbolic links to gcc, gfortran, and g++ may also be needed in MacOS for GEOS to install properly
+# Aliases or symbolic links to gcc-12, gfortran-12, and g++-12 via gcc, gfortran, and g++ respectively may also be needed in MacOS for GEOS to install properly
 ```
  
 * A `cuda` toolkit if GPU backends will be used. (nvhpc/23.5+ or appropriate for your hardware)
@@ -53,27 +53,6 @@ brew install lmod
 ./build_1_on-login.sh
 ```
 
-MacOS adjustments before running the above pipeline...
-- Adjust `basics.sh` as follows
-```diff
--export DSLSW_OMPI_MAJOR_VER=4.1
--export DSLSW_OMPI_VER=${DSLSW_OMPI_MAJOR_VER}.6
-+export DSLSW_OMPI_MAJOR_VER=5.0
-+export DSLSW_OMPI_VER=${DSLSW_OMPI_MAJOR_VER}.2
-
--export DSLSW_BASELIBS_VER=7.17.1
-+export DSLSW_BASELIBS_VER=7.23.0
-
-+#CUDA_DIR=/usr/local/other/nvidia/hpc_sdk/Linux_x86_64/23.9/cuda/
-
--export FC=gfortran
--export CC=gcc
--export CXX=g++
-+export FC=gfortran-12
-+export CC=gcc-12
-+export CXX=g++-12
-```
-
 The stack will take some time to install, especially the `baselibs` part of it. To check that baselibs has been built and installed, you can run
 
 ```bash
@@ -98,7 +77,86 @@ Config | Install |  Check  |   Package
   ok   |   ok    |   --    | GFE
 -------+---------+---------+--------------
 ```
+### MacOS Notes on building Software stack
+MacOS adjustments before running the above pipeline...
+- Adjust `basics.sh` as follows
+```diff
+-export DSLSW_OMPI_MAJOR_VER=4.1
+-export DSLSW_OMPI_VER=${DSLSW_OMPI_MAJOR_VER}.6
++export DSLSW_OMPI_MAJOR_VER=5.0
++export DSLSW_OMPI_VER=${DSLSW_OMPI_MAJOR_VER}.2
 
+-export DSLSW_BASELIBS_VER=7.17.1
++export DSLSW_BASELIBS_VER=7.23.0
+
++#CUDA_DIR=/usr/local/other/nvidia/hpc_sdk/Linux_x86_64/23.9/cuda/
+
+-export FC=gfortran
+-export CC=gcc
+-export CXX=g++
++export FC=gfortran-12
++export CC=gcc-12
++export CXX=g++-12
+```
+- Install the [prebuild Python binaries](https://www.python.org/downloads/release/python-3117/)
+- No need to install UCX libraries
+- Use following command to configure OpenMPI
+```
+./configure --disable-wrapper-rpath --disable-wrapper-runpath \
+	   CC=gcc-12 CXX=g++-12 FC=gfortran-12 \
+           --with-hwloc=internal --with-libevent=internal --with-pmix=internal --prefix=$DSLSW_INSTALL_DIR/ompi
+```
+- Use following `make` command to build Baselibs
+```
+make install ESMF_COMM=openmpi ESMF_COMPILER=gfortran prefix=$DSLSW_INSTALL_DIR/baselibs-$DSLSW_BASELIBS_VER/install/Darwin
+```
+
+### Notes on building Software stack with Linux Kernel v6.8+
+
+Make the following adjustments before running the above pipeline...
+- Adjust `basics.sh` as follows
+```diff
+-export DSLSW_OMPI_MAJOR_VER=4.1
+-export DSLSW_OMPI_VER=${DSLSW_OMPI_MAJOR_VER}.6
++export DSLSW_OMPI_MAJOR_VER=5.0
++export DSLSW_OMPI_VER=${DSLSW_OMPI_MAJOR_VER}.2
+
+-export DSLSW_BASELIBS_VER=7.17.1
++export DSLSW_BASELIBS_VER=7.23.0
+
++#CUDA_DIR=/usr/local/other/nvidia/hpc_sdk/Linux_x86_64/23.9/cuda/
+
+-export FC=gfortran
+-export CC=gcc
+-export CXX=g++
++export FC=gfortran-12
++export CC=gcc-12
++export CXX=g++-12
+```
+- Use following command to configure OpenMPI
+```
+./configure --disable-wrapper-rpath --disable-wrapper-runpath \
+	   CC=gcc-12 CXX=g++-12 FC=gfortran-12 \
+           --with-hwloc=internal --with-libevent=internal --with-pmix=internal --prefix=$DSLSW_INSTALL_DIR/ompi
+```
+
+As of September 6th, 2024, there is a fix that needs to be applied to ESMF file `ESMCI_Time.C` to resolve a GEOS runtime issue.
+
+```diff
+diff --git a/src/Infrastructure/TimeMgr/src/ESMCI_Time.C b/src/Infrastructure/TimeMgr/src/ESMCI_Time.C
+index 78c21bce04..ab40a39379 100644
+--- a/src/Infrastructure/TimeMgr/src/ESMCI_Time.C
++++ b/src/Infrastructure/TimeMgr/src/ESMCI_Time.C
+@@ -1479,7 +1479,10 @@ namespace ESMCI{
+      if (sN != 0) {
+         sprintf(timeString, "%s%02d:%lld/%lld", timeString, s, sN, sD);
+       } else { // no fractional seconds, just append integer seconds
+-        sprintf(timeString, "%s%02d", timeString, s);
++       char *tmpstr;
++       tmpstr = strdup(timeString);
++        sprintf(timeString, "%s%02d", tmpstr, s);
++       free(tmpstr);
+```
 ## Build GEOS
 
 - Get and setup `mepo` which is pre-installed on `Discover`
@@ -130,6 +188,7 @@ mepo develop env GEOSgcm GEOSgcm_GridComp FVdycoreCubed_GridComp pyFV3
 module use -a SW_STACK/modulefiles
 ml SMTStack/2024.04.00
 export BASEDIR=SW_STACK/src/2024.04.00/install/baselibs-7.17.1/install/x86_64-pc-linux-gnu
+# *** Note: Above BASEDIR path will be different for MacOS ***
 
 mkdir -f build
 cd build
@@ -149,6 +208,8 @@ cmake .. -DBASEDIR=$BASEDIR/Linux \
          -DCMAKE_BUILD_TYPE=Debug \
          -DCMAKE_INSTALL_PREFIX=../install \
          -DPython3_EXECUTABLE=`which python3`
+
+# *** Note: For MacOS, set -DBUILD_PYFV3_INTERFACE=OFF ***
 
 make -j48 install
 ```
