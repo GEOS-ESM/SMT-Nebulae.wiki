@@ -4,6 +4,7 @@
 
 * `tcsh` for GEOS workflow
 * A `gcc/g++/gfortran` compiler (gcc-12 is our current workhorse)
+* If using MacOS, [Homebrew](https://brew.sh/) is needed to install certain packages
 
 ```bash
 # *** If building on Linux ***
@@ -13,7 +14,7 @@ sudo apt install g++ gcc gfortran
 # sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-12
 # sudo update-alternatives --config gcc
 
-# *** If building on MacOS, use Homebrew (https://brew.sh/) to install gcc-12 ***
+# *** If building on MacOS, use Homebrew to install gcc-12 ***
 brew install gcc@12
 # Aliases or symbolic links to gcc-12, gfortran-12, and g++-12 via gcc, gfortran, and g++ respectively may also be needed in MacOS for GEOS to install properly
 ```
