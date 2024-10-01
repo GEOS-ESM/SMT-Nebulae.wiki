@@ -107,6 +107,12 @@ MacOS adjustments before running the above pipeline...
 ```
 make -j6 install ESMF_COMM=openmpi ESMF_COMPILER=gfortranclang prefix=$DSLSW_INSTALL_DIR/baselibs-$DSLSW_BASELIBS_VER/install/Darwin
 ```
+- In `build_1_on-login.sh`, remove the reference to `cupy-cuda12x`.
+
+```diff
+-pip install mpi4py cffi cupy-cuda12x
++pip install mpi4py cffi
+```
 
 ### Notes on building Software stack with Linux Kernel v6.8+
 
