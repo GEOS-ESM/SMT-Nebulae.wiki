@@ -14,9 +14,8 @@ sudo apt install g++ gcc gfortran
 # sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-12
 # sudo update-alternatives --config gcc
 
-# *** If building on MacOS, use Homebrew to install gcc-12 ***
+# *** If building on MacOS, use Homebrew to install gcc-12 to access gfortran***
 brew install gcc@12
-# Aliases or symbolic links to gcc-12, gfortran-12, and g++-12 via gcc, gfortran, and g++ respectively may also be needed in MacOS for GEOS to install properly
 ```
  
 * A `cuda` toolkit if GPU backends will be used. (nvhpc/23.5+ or appropriate for your hardware)
@@ -93,23 +92,20 @@ MacOS adjustments before running the above pipeline...
 +#CUDA_DIR=/usr/local/other/nvidia/hpc_sdk/Linux_x86_64/23.9/cuda/
 
 -export FC=gfortran
--export CC=gcc
--export CXX=g++
 +export FC=gfortran-12
-+export CC=gcc-12
-+export CXX=g++-12
 ```
 - Install the [prebuild Python binaries](https://www.python.org/downloads/release/python-3117/)
 - No need to install UCX libraries
 - Use following command to configure OpenMPI
 ```
 ./configure --disable-wrapper-rpath --disable-wrapper-runpath \
-	   CC=gcc-12 CXX=g++-12 FC=gfortran-12 \
-           --with-hwloc=internal --with-libevent=internal --with-pmix=internal --prefix=$DSLSW_INSTALL_DIR/ompi
+  CC=clang CXX=clang++ FC=gfortran-12 \
+  --with-hwloc=internal --with-libevent=internal --with-pmix=internal \
+  --prefix=$DSLSW_INSTALL_DIR/ompi
 ```
 - Use following `make` command to build Baselibs
 ```
-make install ESMF_COMM=openmpi ESMF_COMPILER=gfortran prefix=$DSLSW_INSTALL_DIR/baselibs-$DSLSW_BASELIBS_VER/install/Darwin
+make -j6 install ESMF_COMM=openmpi ESMF_COMPILER=gfortranclang prefix=$DSLSW_INSTALL_DIR/baselibs-$DSLSW_BASELIBS_VER/install/Darwin
 ```
 
 ### Notes on building Software stack with Linux Kernel v6.8+
@@ -125,14 +121,16 @@ Make the following adjustments before running the above pipeline...
 -export DSLSW_BASELIBS_VER=7.17.1
 +export DSLSW_BASELIBS_VER=7.23.0
 
+-export DSLSW_BOOST_VER=1.76.0
+-export DSLSW_BOOST_VER_STR=1_76_0
++export DSLSW_BOOST_VER=1.86.0
++export DSLSW_BOOST_VER_STR=1_86_0
+
 +#CUDA_DIR=/usr/local/other/nvidia/hpc_sdk/Linux_x86_64/23.9/cuda/
 
 -export FC=gfortran
--export CC=gcc
--export CXX=g++
 +export FC=gfortran-12
-+export CC=gcc-12
-+export CXX=g++-12
+
 ```
 - Use following command to configure OpenMPI
 ```
@@ -210,10 +208,12 @@ cmake .. -DBASEDIR=$BASEDIR/Linux \
          -DCMAKE_INSTALL_PREFIX=../install \
          -DPython3_EXECUTABLE=`which python3`
 
-# *** Note: For MacOS, set -DBUILD_PYFV3_INTERFACE=OFF ***
+# *** Note: For MacOS, set -DBUILD_PYFV3_INTERFACE=OFF and be mindful about setting -DBASEDIR ***
 
 make -j48 install
 ```
+
+Note: There may be an error that occurs when building GEOS on MacOS that refers to `./src/Shared/@GMAO_Shared/LANL_Shared/CICE4/bld/makdep.c`.  This error points out that the `main` routine in `makdep.c` is missing a type.  Simply put `int` in front of `main` to resolve this problem (ex: `int main`).
 
 ⚠️ MKL Dependency⚠️
 
