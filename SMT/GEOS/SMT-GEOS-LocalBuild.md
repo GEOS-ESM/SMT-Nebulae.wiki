@@ -32,12 +32,12 @@ sudo ln -s /opt/apps/lmod/lmod/init/profile        /etc/profile.d/z00_lmod.sh
 sudo ln -s /opt/apps/lmod/lmod/init/cshrc          /etc/profile.d/z00_lmod.csh
 sudo ln -s /opt/apps/lmod/lmod/init/profile.fish   /etc/fish/conf.d/z00_lmod.fish
 
-# On MacOS, lmod can be installed via Homebrew
+# On MacOS, lmod can be installed via Homebrew without the above commands
 brew install lmod
 ```
 * For MacOS, install the following additional packages via Homebrew
     * `brew install automake autoconf libtool texinfo m4 cmake wget boost`
-    * Examine `brew info libtool` and `brew info m4` to access these binaries properly on MacOS
+    * **IMPORTANT** : Examine `brew info libtool` and `brew info m4` to access `libtool` and `m4` properly on MacOS
 
 
 ## Build our software stack
@@ -78,7 +78,7 @@ Config | Install |  Check  |   Package
 -------+---------+---------+--------------
 ```
 ### MacOS Notes on building Software stack
-MacOS adjustments before running the above pipeline...
+
 - Adjust `basics.sh` as follows
 ```diff
 -export DSLSW_OMPI_MAJOR_VER=4.1
@@ -95,16 +95,45 @@ MacOS adjustments before running the above pipeline...
 +export FC=gfortran-12
 ```
 - Install the [prebuild Python binaries](https://www.python.org/downloads/release/python-3117/)
-- No need to install UCX libraries, OSU Benchmark, Python, or Boost libraries from the `build_0_on-node.sh` script.  References to these software packages can be commented out in the script.
-- Use following command to configure OpenMPI
+- No need to download and install UCX libraries, OSU Benchmark, Python, or Boost libraries from the `download.sh` and `build_0_on-node.sh` scripts .  References to these software packages can be commented out in the respective scripts.
+- Modify the setup of Baselibs in `download.sh` as follows by removing commands after the `git clone` command.
+```diff
+git clone --recurse-submodules -b v$DSLSW_BASELIBS_VER https://github.com/GEOS-ESM/ESMA-Baselibs.git ./baselibs-$DSLSW_BASELIBS_VER
+-cd ./baselibs-$DSLSW_BASELIBS_VER
+-make download
+-echo "=>Baselibs >> Removing HDF4 from the ESSENTIALS"
+-sed -i 's/ESSENTIAL_DIRS = jpeg zlib szlib hdf4 hdf5/ESSENTIAL_DIRS = jpeg zlib szlib hdf5/g' GNUmakefile
+-sed -i 's/\/zlib \/szlib \/jpeg \/hdf5 \/hdf \/netcdf,\\/\/ \/zlib \/szlib \/jpeg \/hdf5 \/netcdf,\\/g' GNUmakefile
 ```
-./configure --disable-wrapper-rpath --disable-wrapper-runpath \
-  CC=clang CXX=clang++ FC=gfortran-12 \
-  --with-hwloc=internal --with-libevent=internal --with-pmix=internal \
-  --prefix=$DSLSW_INSTALL_DIR/ompi
+- Modify the command to configure OpenMPI in `build_0_on-node.sh`
+```diff
+-./configure --prefix=$DSLSW_INSTALL_DIR/ompi \
+-            --disable-libxml2 \
+-            --disable-wrapper-rpath \
+-            --disable-wrapper-runpath \
+-            --with-pmix \
+-            --with-cuda=$CUDA_DIR \
+-            --with-cuda-libdir=$CUDA_DIR/lib64/stubs \
+-            --with-ucx=$DSLSW_INSTALL_DIR/ucx \
+-            --with-slurm \
+-            --enable-mpi1-compatibility
+
++./configure --disable-wrapper-rpath --disable-wrapper-runpath \
++  CC=clang CXX=clang++ FC=gfortran-12 \
++  --with-hwloc=internal --with-libevent=internal --with-pmix=internal \
++  --prefix=$DSLSW_INSTALL_DIR/ompi
 ```
-- Use following `make` command to build Baselibs
-```
+
+- Modify the commands to compile Baselibs in `build_0_on-node.sh` as follows
+
+```diff
+echo " === Baselibs === "
+cd $DSLSW_BASE/baselibs-$DSLSW_BASELIBS_VER
+-make ESMF_COMM=openmpi \
+-    BUILD=ESSENTIALS \
+-    ALLOW_ARGUMENT_MISMATCH=-fallow-argument-mismatch \
+-    prefix=$DSLSW_INSTALL_DIR/baselibs-$DSLSW_BASELIBS_VER/install/x86_64-pc-linux-gnu/Linux \
+-    install
 make -j6 install ESMF_COMM=openmpi ESMF_COMPILER=gfortranclang prefix=$DSLSW_INSTALL_DIR/baselibs-$DSLSW_BASELIBS_VER/install/Darwin
 ```
 - In `build_1_on-login.sh`, remove the reference to `cupy-cuda12x`.
@@ -136,13 +165,27 @@ Make the following adjustments before running the above pipeline...
 
 -export FC=gfortran
 +export FC=gfortran-12
+-export CC=gcc
++export CC=gcc-12
+-export CXX=g++
++export CXX=g++-12
+```
+- Modify the command to configure OpenMPI in `build_0_on-node.sh`
+```diff
+-./configure --prefix=$DSLSW_INSTALL_DIR/ompi \
+-            --disable-libxml2 \
+-            --disable-wrapper-rpath \
+-            --disable-wrapper-runpath \
+-            --with-pmix \
+-            --with-cuda=$CUDA_DIR \
+-            --with-cuda-libdir=$CUDA_DIR/lib64/stubs \
+-            --with-ucx=$DSLSW_INSTALL_DIR/ucx \
+-            --with-slurm \
+-            --enable-mpi1-compatibility
 
-```
-- Use following command to configure OpenMPI
-```
-./configure --disable-wrapper-rpath --disable-wrapper-runpath \
-	   CC=gcc-12 CXX=g++-12 FC=gfortran-12 \
-           --with-hwloc=internal --with-libevent=internal --with-pmix=internal --prefix=$DSLSW_INSTALL_DIR/ompi
++./configure --disable-wrapper-rpath --disable-wrapper-runpath \
++	   CC=gcc-12 CXX=g++-12 FC=gfortran-12 \
++           --with-hwloc=internal --with-libevent=internal --with-pmix=internal --prefix=$DSLSW_INSTALL_DIR/ompi
 ```
 
 As of September 6th, 2024, there is a fix that needs to be applied to ESMF file `ESMCI_Time.C` to resolve a GEOS runtime issue.
