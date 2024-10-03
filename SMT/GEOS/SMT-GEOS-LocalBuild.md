@@ -95,7 +95,7 @@ MacOS adjustments before running the above pipeline...
 +export FC=gfortran-12
 ```
 - Install the [prebuild Python binaries](https://www.python.org/downloads/release/python-3117/)
-- No need to install UCX libraries, OSU Benchmark, Python, or Boost libraries from the `build_0_on-node.sh` script.  Those lines can be commented out.
+- No need to install UCX libraries, OSU Benchmark, Python, or Boost libraries from the `build_0_on-node.sh` script.  References to these software packages can be commented out in the script.
 - Use following command to configure OpenMPI
 ```
 ./configure --disable-wrapper-rpath --disable-wrapper-runpath \
