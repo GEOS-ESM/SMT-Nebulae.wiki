@@ -36,7 +36,7 @@ sudo ln -s /opt/apps/lmod/lmod/init/profile.fish   /etc/fish/conf.d/z00_lmod.fis
 brew install lmod
 ```
 * For MacOS, install the following additional packages via Homebrew
-    * `brew install automake autoconf libtool texinfo m4`
+    * `brew install automake autoconf libtool texinfo m4 cmake wget`
     * Examine `brew info libtool` and `brew info m4` to access these binaries properly on MacOS
 
 
