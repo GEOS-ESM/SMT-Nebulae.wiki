@@ -36,7 +36,7 @@ sudo ln -s /opt/apps/lmod/lmod/init/profile.fish   /etc/fish/conf.d/z00_lmod.fis
 brew install lmod
 ```
 * For MacOS, install the following additional packages via Homebrew
-    * `brew install automake autoconf libtool texinfo m4 cmake wget`
+    * `brew install automake autoconf libtool texinfo m4 cmake wget boost`
     * Examine `brew info libtool` and `brew info m4` to access these binaries properly on MacOS
 
 
@@ -95,7 +95,7 @@ MacOS adjustments before running the above pipeline...
 +export FC=gfortran-12
 ```
 - Install the [prebuild Python binaries](https://www.python.org/downloads/release/python-3117/)
-- No need to install UCX libraries
+- No need to install UCX libraries, OSU Benchmark, Python, or Boost libraries from the `build_0_on-node.sh` script.  Those lines can be commented out.
 - Use following command to configure OpenMPI
 ```
 ./configure --disable-wrapper-rpath --disable-wrapper-runpath \
