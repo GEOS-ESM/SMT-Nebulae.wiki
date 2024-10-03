@@ -165,12 +165,10 @@ index 78c21bce04..ab40a39379 100644
 ## Build GEOS
 
 - Get and setup `mepo` which is pre-installed on `Discover`
-  - `mepo` stands for "Multiple rEPOsitory": a Python tool held by Matt T in the SI team that handles the GEOS multi-repository strategy
+  - `mepo` stands for "Multiple rEPOsitory": a Python tool held by Matt T in the SI team that handles the GEOS multi-repository strategy.  It can be installed using `pip`.
 
 ```bash
-git clone git@github.com:GEOS-ESM/mepo.git
-#... In your bashrc ...
-alias mepo='DIR_TO_MEPO/mepo'
+pip install mepo
 ```
 
 - Git clone the root of GEOS then using `mepo`, you clone the rest of the components which pull on the `components.yaml` at the root of `GEOSgcm`
