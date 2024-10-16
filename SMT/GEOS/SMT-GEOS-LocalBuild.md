@@ -255,6 +255,12 @@ cmake .. -DBASEDIR=$BASEDIR/Linux \
          -DCMAKE_INSTALL_PREFIX=../install \
          -DPython3_EXECUTABLE=`which python3`
 
+# *** To add Serialbox serialization to GEOS, add the following two flags to the above cmake command
+#     1) -DBUILD_SERIALBOX_SER=ON 
+#     2) -DSERIALBOX_ROOT=<Path to Serialbox Installation>
+
+# *** If MKL isn't found by cmake, add the following flag to the above cmake command: -DMKL_INCLUDE_DIR=<MKL Include Path>
+     
 # *** Note: For MacOS, set -DBUILD_PYFV3_INTERFACE=OFF and be mindful about setting -DBASEDIR ***
 
 make -j48 install
