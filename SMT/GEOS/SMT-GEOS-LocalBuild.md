@@ -301,9 +301,11 @@ tinybc_makeoneday noext # Temporary: we deactivate ExtData to go around a crash
 ```
 
 ⚠️ ⚠️ ⚠️
+
 - Bash might not work, if you see errors try to run under `tcsh`.
 Prefer a PATH_TO_EXPERIMENT outside of GEOS to not mix experiment data & code.
 - You have to change `csh` to `tcsh` in `utils.py` in TBC if you get the `set: no match` error.
+
 ⚠️ ⚠️ ⚠️
 
 - The simulation is ready to run a 24h simulation (with the original Fortran) with
