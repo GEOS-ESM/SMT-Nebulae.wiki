@@ -31,6 +31,21 @@ While `pre-commit` is the source of truth, having format on save support in the 
 }
 ```
 
+### Run pytests in parallel
+
+`pytest` is the de-facto standard for testing in the python stack. VSCode has out-of-the-box support for `pytest`. To speed up test runs, you can run tests in parallel. `--numprocesses=auto` will pick a sensible default. Read more [here](https://pytest-xdist.readthedocs.io/en/stable/distribution.html).
+
+```json
+{
+    "python.testing.pytestEnabled": true,
+    "python.testing.pytestArgs": [
+        "--numprocesses=auto",
+        "tests"
+    ],
+    "python.testing.unittestEnabled": false,
+}
+```
+
 ## Debugging
 
 In VSCode, debugging tasks can be configured with so called “launch configurations”, that live in `launch.json` files. Sharing these here will help the team debug faster.
